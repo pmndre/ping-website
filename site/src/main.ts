@@ -99,20 +99,7 @@ if (card) {
 
 	const ua = navigator.userAgent;
 	const isWin = /Windows/.test(ua);
-	const isMac = /Mac OS X|Macintosh/.test(ua);
-	const isLinux = /Linux|X11/.test(ua) && !/Android/.test(ua);
 	show(isWin ? "win" : "unix");
-
-	const seen = card.querySelector<HTMLElement>("[data-dl-seen]");
-	if (seen) {
-		seen.textContent = isWin
-			? "Looks like Windows"
-			: isMac
-				? "Looks like macOS"
-				: isLinux
-					? "Looks like Linux"
-					: "Pick your system";
-	}
 
 	fetch("https://api.github.com/repos/pmndre/ping/releases/latest")
 		.then((r) => (r.ok ? r.json() : Promise.reject()))
