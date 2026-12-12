@@ -617,7 +617,7 @@ export function mountMacShell(): void {
 
 	const titleEl = root.querySelector<HTMLElement>("[data-shell-title]");
 	const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-	let elapsed = reduced ? 14800 : 0;
+	let elapsed = reduced ? 14800 : 900;
 	let visible = true;
 	let lastNow = performance.now();
 	let lastHtml = "";
