@@ -13,7 +13,7 @@ npm run build    # build static output into the repository root
 | Path | What it is |
 |---|---|
 | `site/index.html` | Page layout and copy |
-| `site/src/style.css` | 12/6/4 column Swiss grid, cool slate palette, macOS terminal chrome |
+| `site/src/style.css` | 12/6/4 column Swiss grid, pmnd.re neutral palette, macOS terminal window |
 | `site/src/terminal.ts` | Scripted macOS terminal simulation of `pingd setup`, quick download, idle boot, on-demand load, model swaps, and idle unload |
 | `site/src/main.ts` | Scroll motion, OS-aware install tabs, copy buttons |
 | `site/public/fonts/` | Archivo (variable) and JetBrains Mono (variable), both SIL OFL |
