@@ -34,8 +34,8 @@
 	</div>
 
 	<div class="g lead">
-		<div class="claim" style="--c: 1 / 6; --cm: 1 / 5">
-			<p class="h1">Local AI that<br>sleeps at 0 GB.</p>
+		<div class="claim" style="--c: 1 / 7; --cm: 1 / 6">
+			<p class="h1">Local AI that is tailored to your device and sleeps at 0 GB.</p>
 			<p class="small dim">One-command local model scheduler. Install <code>pingd</code> without Node or dev tools, pick models matched to your hardware, and point any OpenAI client at <code>127.0.0.1:7464/v1</code>. It boots empty, loads on the first request, swaps cleanly between models, and unloads when idle.</p>
 		</div>
 		<ul class="stats" style="--c: 7 / 13; --cm: 1 / -1">
@@ -125,7 +125,7 @@
 	</div>
 
 	<div class="g shell-controls-row">
-		<div class="shell-bar" style="--c: 1 / -1">
+		<div class="shell-bar shell-frame" style="--c: 1 / -1">
 			<div class="shell-chapters" role="tablist" aria-label="Simulation chapters" data-shell-chapters>
 				<button type="button" role="tab" data-chapter="setup" aria-selected="true"><i>01</i>Setup</button>
 				<button type="button" role="tab" data-chapter="download" aria-selected="false"><i>02</i>Download</button>
@@ -142,7 +142,7 @@
 	</div>
 
 	<div class="g shell-stage-row">
-		<div class="shell-stage" style="--c: 1 / -1">
+		<div class="shell-stage shell-frame" style="--c: 1 / -1">
 			<div class="mac-window" data-mac-shell>
 				<div class="mac-chrome">
 					<div class="mac-lights" aria-hidden="true">
@@ -170,66 +170,12 @@
 	</div>
 </section>
 
-<!-- ============================================================ 03 · HARDWARE & MODELS -->
-<section class="panel t-light matrix" id="hardware" aria-labelledby="hw-h">
-	<div class="guides g" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-
-	<div class="g meta bottom-rule">
-		<span style="--c: 1 / 4; --cm: 1 / 3; --cs: 1 / 3">03 — Hardware &amp; API</span>
-		<span style="--c: 4 / 7; --cm: 3 / 5" class="hide-s">Automatic runtime selection</span>
-		<span style="--c: 7 / 10" class="hide-m">MLX · CUDA · llama.cpp</span>
-		<span style="--c: 10 / 13; --cm: 5 / 7; --cs: 3 / 5" class="r">→ Best build picked</span>
-	</div>
-
-	<div class="g body">
-		<div class="copy" style="--c: 1 / 6; --cm: 1 / -1">
-			<h2 id="hw-h" class="h2">Fits the machine<br>in front of you.</h2>
-			<ol class="src" data-profile-list>
-				<li class="on" data-profile="mac16">Apple Silicon 16 GB</li>
-				<li data-profile="mac24">Apple Silicon 24 GB</li>
-				<li data-profile="mac64">Apple Silicon 36+ GB</li>
-				<li data-profile="cuda">Linux · CUDA</li>
-				<li data-profile="windows">Windows</li>
-				<li data-profile="cpu">Intel / AMD / CPU</li>
-				<li data-profile="pine">Pair with Pine</li>
-				<li data-profile="embed">Embed · Node / CLI</li>
-			</ol>
-			<p class="small">Hover or click a profile to see what <code>pingd setup</code> picks, which runtime and drafter it runs, and how clients connect to it.</p>
-		</div>
-
-		<div class="stage" style="--c: 6 / 13; --cm: 1 / -1">
-			<div class="show-cap" aria-live="polite">
-				<p class="on" data-profile-cap><i>03.01</i><span data-cap-text>16 GB MacBook: reserve 2 GB for macOS to unlock Qwen4 11.8 GB in RAM, or run drafted Inkling-2-Mini without sudo.</span></p>
-			</div>
-
-			<div class="spec-card" data-spec-card>
-				<div class="spec-top mono">
-					<span class="spec-hw" data-spec-hw>Apple M3 / M4 · 16 GB Unified RAM</span>
-					<span class="spec-rt" data-spec-rt>LookAtMyQuant · mlx</span>
-				</div>
-
-				<div class="spec-models" data-spec-models></div>
-
-				<p class="spec-note" data-spec-note></p>
-
-				<div class="spec-code-wrap">
-					<div class="spec-code-h mono">
-						<span data-spec-code-label>Command</span>
-						<button type="button" class="copy-btn spec-copy" data-spec-copy>Copy</button>
-					</div>
-					<pre class="spec-code mono" data-spec-code></pre>
-				</div>
-			</div>
-		</div>
-	</div>
-</section>
-
-<!-- ============================================================ 04 · INSTALL -->
+<!-- ============================================================ 03 · INSTALL -->
 <section class="panel t-paper install" id="install" aria-labelledby="install-h">
 	<div class="guides g" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
 
 	<div class="g meta bottom-rule">
-		<span style="--c: 1 / 4; --cm: 1 / 3; --cs: 1 / 3">04 — Install</span>
+		<span style="--c: 1 / 4; --cm: 1 / 3; --cs: 1 / 3">03 — Install</span>
 		<span style="--c: 4 / 7; --cm: 3 / 5" class="hide-s">One command</span>
 		<span style="--c: 7 / 10" class="hide-m">Private Node runtime · SHA-256 verified</span>
 		<span style="--c: 10 / 13; --cm: 5 / 7; --cs: 3 / 5" class="r">MIT</span>
@@ -248,7 +194,7 @@
 					<button type="button" role="tab" data-os="unix" aria-selected="true">macOS &amp; Linux</button>
 					<button type="button" role="tab" data-os="win" aria-selected="false">Windows</button>
 				</span>
-				<i>04.1</i>
+				<i>03.1</i>
 			</div>
 
 			<div class="dl-os" data-os="unix">
@@ -295,7 +241,7 @@
 		</div>
 
 		<a class="card grey" style="--c: 1 / 8; --cm: 1 / -1" href="https://pine.pmnd.re">
-			<p class="card-h"><span>Companion · pine.pmnd.re</span><i>04.2</i></p>
+			<p class="card-h"><span>Companion · pine.pmnd.re</span><i>03.2</i></p>
 			<div class="pair-body">
 				<p class="card-big">Built to pair with Pine<span>Local agentic tool use with zero cloud keys ↗</span></p>
 				<p class="pair-desc">Run <code>pingd endpoints</code> and hand the output straight to Pine. Your background agents wake up, call local models on demand, and let RAM drop back to 0 GB when they finish.</p>
@@ -303,7 +249,7 @@
 		</a>
 
 		<a class="card outline" style="--c: 8 / 13; --cm: 1 / -1" href="https://github.com/pmndre/ping">
-			<p class="card-h"><span>Source · MIT</span><i>04.3</i></p>
+			<p class="card-h"><span>Source · MIT</span><i>03.3</i></p>
 			<p class="card-big">GitHub<span>pmndre/ping ↗</span></p>
 		</a>
 	</div>

@@ -103,7 +103,7 @@ main { padding-top: var(--m); }
 
 /* ---------------------------------------------------------------- type */
 
-.mono, .meta, .src, .stats em, .stats i, .card-h { font-family: var(--mono); }
+.mono, .meta, .stats em, .stats i, .card-h { font-family: var(--mono); }
 
 .meta {
 	align-items: center;
@@ -120,14 +120,14 @@ main { padding-top: var(--m); }
 .top-rule { background: linear-gradient(var(--line), var(--line)) var(--p) 0 / calc(100% - 2 * var(--p)) 1px no-repeat; }
 
 .h1, .h2, .h3 { font-weight: 720; font-stretch: 100%; letter-spacing: -0.025em; line-height: 0.98; }
-.h1 { font-size: clamp(32px, 3.4cqw, 56px); text-transform: uppercase; font-stretch: 112%; font-weight: 800; letter-spacing: -0.03em; line-height: 0.92; }
+.h1 { font-size: clamp(28px, 3cqw, 48px); text-transform: uppercase; font-stretch: 108%; font-weight: 800; letter-spacing: -0.03em; line-height: 0.96; }
 .h2 { font-size: clamp(32px, 3.4cqw, 56px); }
 .h3 { font-size: clamp(24px, 2.25cqw, 36px); }
 .small { font-size: 14px; line-height: 21px; max-width: 48ch; text-wrap: pretty; }
 .small code { font: 500 12.5px/1 var(--mono); }
 .t-dark .small code { color: var(--white); }
 .t-paper .small code, .t-light .small code { color: var(--ink); }
-.h1, .h2, .h3, .wide, .show-cap p, .card-big { text-wrap: balance; }
+.h1, .h2, .h3, .wide, .card-big { text-wrap: balance; }
 .h1 { margin-left: -0.045em; }
 .wide:not(.r) { margin-left: -0.04em; }
 .dim { color: var(--dim); }
@@ -291,6 +291,11 @@ main { padding-top: var(--m); }
 .shell-head { padding-top: calc(var(--u) * 6); padding-bottom: calc(var(--u) * 4); row-gap: calc(var(--u) * 3); align-items: end; }
 .shell-head .small { max-width: 58ch; }
 
+.shell-frame {
+	width: 100%;
+	max-width: 880px;
+	margin-inline: auto;
+}
 .shell-controls-row { padding-bottom: calc(var(--u) * 3); }
 .shell-bar {
 	display: flex;
@@ -421,12 +426,9 @@ main { padding-top: var(--m); }
 	scrollbar-color: rgb(255 255 255 / 0.16) transparent;
 	scrollbar-width: thin;
 }
-.mac-body::-webkit-scrollbar,
-.spec-code::-webkit-scrollbar { height: 6px; }
-.mac-body::-webkit-scrollbar-track,
-.spec-code::-webkit-scrollbar-track { background: transparent; }
-.mac-body::-webkit-scrollbar-thumb,
-.spec-code::-webkit-scrollbar-thumb { background: rgb(255 255 255 / 0.16); border-radius: 999px; }
+.mac-body::-webkit-scrollbar { height: 6px; }
+.mac-body::-webkit-scrollbar-track { background: transparent; }
+.mac-body::-webkit-scrollbar-thumb { background: rgb(255 255 255 / 0.16); border-radius: 999px; }
 @media (max-width: 1023px) {
 	.mac-body { height: 430px; padding: 16px 18px; font-size: 12px; }
 }
@@ -500,164 +502,7 @@ main { padding-top: var(--m); }
 }
 @keyframes term-blink { to { visibility: hidden; } }
 
-/* ---------------------------------------------------------------- 03 · hardware & models */
-
-.matrix .body { position: relative; padding-top: calc(var(--u) * 6); padding-bottom: calc(var(--u) * 6); row-gap: calc(var(--u) * 6); align-items: start; }
-.copy .h2 { margin-bottom: calc(var(--u) * 5); }
-.src {
-	display: grid;
-	grid-template-columns: repeat(2, minmax(0, 1fr));
-	column-gap: var(--g);
-	font-size: 11px;
-	letter-spacing: 0.05em;
-	text-transform: uppercase;
-	counter-reset: src;
-	margin-bottom: calc(var(--u) * 5);
-	background: linear-gradient(var(--line), var(--line)) 0 0 / 100% 1px no-repeat;
-}
-.src li {
-	counter-increment: src;
-	display: flex;
-	gap: 12px;
-	height: calc(var(--u) * 5);
-	align-items: center;
-	white-space: nowrap;
-	overflow: hidden;
-	text-overflow: ellipsis;
-	cursor: pointer;
-	background: linear-gradient(var(--line), var(--line)) 0 100% / 100% 1px no-repeat;
-	transition: background-color 0.3s var(--ease), color 0.3s var(--ease), padding 0.3s var(--ease);
-}
-.src li::before { content: counter(src, decimal-leading-zero); color: var(--dim); width: 2ch; flex: none; }
-.src li:hover { color: var(--accent-ink); }
-.src li.on { background-color: var(--ink); color: var(--white); padding-left: 12px; }
-.src li.on::before { color: var(--accent); opacity: 1; }
-@media (max-width: 1023px) { .src { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 639px) { .src { grid-template-columns: 1fr; } }
-
-.show-cap { display: grid; margin-bottom: calc(var(--u) * 2); min-height: 40px; }
-.show-cap > p { display: flex; gap: 16px; align-items: baseline; font-size: 14px; line-height: 20px; font-weight: 600; }
-.show-cap i { font: 500 11px/20px var(--mono); font-style: normal; color: var(--accent-ink); flex: none; }
-
-.spec-card {
-	display: flex;
-	flex-direction: column;
-	gap: 18px;
-	padding: 24px;
-	border-radius: 12px;
-	background: var(--char);
-	color: var(--white);
-	box-shadow: 0 16px 40px -20px rgb(17 21 27 / 0.45);
-}
-.spec-top {
-	display: flex;
-	flex-wrap: wrap;
-	justify-content: space-between;
-	align-items: center;
-	gap: 8px 16px;
-	padding-bottom: 14px;
-	border-bottom: 1px solid rgb(255 255 255 / 0.1);
-	font-size: 11px;
-	letter-spacing: 0.05em;
-	text-transform: uppercase;
-}
-.spec-hw { color: rgb(242 245 247 / 0.72); }
-.spec-rt {
-	padding: 4px 10px;
-	border-radius: 999px;
-	background: rgb(34 211 166 / 0.12);
-	box-shadow: inset 0 0 0 1px rgb(34 211 166 / 0.3);
-	color: var(--accent);
-	font-weight: 600;
-}
-
-.spec-models {
-	display: grid;
-	grid-template-columns: repeat(2, minmax(0, 1fr));
-	gap: 14px;
-}
-@media (max-width: 639px) { .spec-models { grid-template-columns: 1fr; } }
-
-.spec-model {
-	display: flex;
-	flex-direction: column;
-	gap: 8px;
-	padding: 16px;
-	border-radius: 10px;
-	background: rgb(255 255 255 / 0.045);
-	box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08);
-}
-.spec-model.primary {
-	background: rgb(34 211 166 / 0.07);
-	box-shadow: inset 0 0 0 1px rgb(34 211 166 / 0.28);
-}
-.spec-model-h {
-	display: flex;
-	justify-content: space-between;
-	align-items: baseline;
-	gap: 8px;
-}
-.spec-model-h b { font-size: 16px; font-weight: 720; letter-spacing: -0.02em; }
-.spec-model-h em {
-	font: 600 10px/1 var(--mono);
-	font-style: normal;
-	letter-spacing: 0.06em;
-	text-transform: uppercase;
-	color: var(--accent);
-}
-.spec-model-meta {
-	font: 500 11.5px/1.45 var(--mono);
-	color: rgb(242 245 247 / 0.78);
-}
-.spec-model-sub {
-	font-size: 12.5px;
-	line-height: 1.45;
-	color: rgb(242 245 247 / 0.56);
-}
-
-.spec-note {
-	font-size: 13px;
-	line-height: 19px;
-	color: rgb(242 245 247 / 0.68);
-	text-wrap: pretty;
-}
-.spec-note code { font-family: var(--mono); font-size: 12px; color: var(--white); }
-
-.spec-code-wrap {
-	border-radius: 10px;
-	background: #0d1117;
-	border: 1px solid rgb(255 255 255 / 0.08);
-	overflow: hidden;
-}
-.spec-code-h {
-	display: flex;
-	justify-content: space-between;
-	align-items: center;
-	padding: 8px 14px;
-	background: rgb(255 255 255 / 0.03);
-	border-bottom: 1px solid rgb(255 255 255 / 0.07);
-	font-size: 10.5px;
-	letter-spacing: 0.06em;
-	text-transform: uppercase;
-	color: rgb(242 245 247 / 0.55);
-}
-.spec-copy {
-	position: static !important;
-	height: 24px !important;
-	line-height: 24px !important;
-	padding: 0 10px !important;
-	font-size: 10px !important;
-}
-.spec-code {
-	padding: 14px 16px;
-	font-size: 12.5px;
-	line-height: 1.55;
-	color: #d2e0ea;
-	overflow-x: auto;
-	white-space: pre;
-}
-
-/* ---------------------------------------------------------------- 04 · install */
+/* ---------------------------------------------------------------- 03 · install */
 
 .headline { padding-top: calc(var(--u) * 5); padding-bottom: calc(var(--u) * 6); row-gap: calc(var(--u) * 2); align-items: start; }
 .wide {
@@ -778,10 +623,10 @@ a.card:hover { transform: translateY(-4px); }
 @keyframes lag { to { transform: translateY(calc(var(--u) * 3)); } }
 .scrolls .mac-window { animation: arrive linear both; animation-timeline: view(); animation-range: cover 0% cover 45%; }
 @keyframes arrive { from { transform: translateY(calc(var(--u) * 3)); } to { transform: none; } }
-.scrolls :is(.src, .stats li) { animation: rule linear both; animation-timeline: view(); animation-range: entry; }
+.scrolls .stats li { animation: rule linear both; animation-timeline: view(); animation-range: entry; }
 @keyframes rule { from { background-size: 0% 1px; } to { background-size: 100% 1px; } }
 
 .moves .hatch .fill { transform: scaleX(var(--v, 0.42)); }
 .moves .crop { transform: translateY(calc(var(--v, 0) * var(--u) * 3)); }
 .moves .mac-window { transform: translateY(calc((1 - var(--v, 1)) * var(--u) * 3)); }
-.moves .src, .moves .stats li { background-size: calc(var(--v, 1) * 100%) 1px; }
+.moves .stats li { background-size: calc(var(--v, 1) * 100%) 1px; }
