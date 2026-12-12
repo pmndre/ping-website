@@ -418,7 +418,15 @@ main { padding-top: var(--m); }
 	overflow-y: hidden;
 	font-variant-ligatures: none;
 	tab-size: 2;
+	scrollbar-color: rgb(255 255 255 / 0.16) transparent;
+	scrollbar-width: thin;
 }
+.mac-body::-webkit-scrollbar,
+.spec-code::-webkit-scrollbar { height: 6px; }
+.mac-body::-webkit-scrollbar-track,
+.spec-code::-webkit-scrollbar-track { background: transparent; }
+.mac-body::-webkit-scrollbar-thumb,
+.spec-code::-webkit-scrollbar-thumb { background: rgb(255 255 255 / 0.16); border-radius: 999px; }
 @media (max-width: 1023px) {
 	.mac-body { height: 430px; padding: 16px 18px; font-size: 12px; }
 }
