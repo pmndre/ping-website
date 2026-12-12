@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ping</title>
+<meta name="description" content="One-command local AI scheduler. Boots idle at 0 GB, loads open-weight MoE models on the first OpenAI request, swaps cleanly between models, and unloads when idle.">
+<meta name="theme-color" content="#bdc4ca">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/jetbrains-mono.woff2" as="font" type="font/woff2" crossorigin>
+  <script type="module" crossorigin src="/assets/index-DKbr9EDt.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-DaTO_YuI.css">
+</head>
+<body>
+<main>
+
+<!-- ============================================================ 00 · PING -->
+<section class="panel t-dark hero" aria-label="ping">
+	<div class="guides g" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+
+	<div class="g">
+		<h1 class="crop" aria-label="PING">
+			<svg viewBox="0 0 3280 800" aria-hidden="true"><use href="#logo"/></svg>
+		</h1>
+	</div>
+
+	<div class="g bar-row">
+		<div class="bar">
+			<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17M14 6l6 6-6 6"/></svg>
+			<span class="hatch"><span class="fill"></span></span>
+			<span class="signal-pill mono"><i class="pulse-dot" aria-hidden="true"></i>127.0.0.1:7464/v1</span>
+		</div>
+	</div>
+
+	<div class="g lead">
+		<div class="claim" style="--c: 1 / 6; --cm: 1 / 5">
+			<p class="h1">Local AI that<br>sleeps at 0 GB.</p>
+			<p class="small dim">One-command local model scheduler. Install <code>pingd</code> without Node or dev tools, pick models matched to your hardware, and point any OpenAI client at <code>127.0.0.1:7464/v1</code>. It boots empty, loads on the first request, swaps cleanly between models, and unloads when idle.</p>
+		</div>
+		<ul class="stats" style="--c: 7 / 13; --cm: 1 / -1">
+			<li>
+				<svg class="ico ico-ring" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11"/><path d="M12 7v5l3.5 2"/></svg>
+				<span><b>Zero-RAM standby</b><em>Boots at 0 GB loaded. Loads a model on the first OpenAI call, keeps it warm across requests, drains in-flight work before swapping, and unloads after 15 minutes idle.</em></span>
+				<i>01</i>
+			</li>
+			<li>
+				<svg class="ico ico-ring" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11"/><rect x="8" y="8" width="8" height="8" rx="1"/><path d="M10 5.5v2.5M14 5.5v2.5M10 16v2.5M14 16v2.5M5.5 10H8M5.5 14H8M16 10h2.5M16 14h2.5"/></svg>
+				<span><b>Hardware-aware picks</b><em>Probes CPU, RAM, VRAM, GPU, and free disk, then suggests matching Apache-2.0 MoE builds. Runs LookAtMyQuant with speculative drafting on Apple Silicon and CUDA, or <code>llama.cpp</code> everywhere else.</em></span>
+				<i>02</i>
+			</li>
+			<li>
+				<svg class="ico ico-ring" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11"/><path d="M8 9.5L10.5 12 8 14.5M12.5 14.5H16"/></svg>
+				<span><b>Drop-in OpenAI API</b><em>Works with any OpenAI client and pairs directly with <a class="inline-link" href="https://pine.pmnd.re">Pine</a> via <code>pingd endpoints</code>. Config lives in <code>~/.ping/config.json</code> so local tools can discover host and port on their own.</em></span>
+				<i>03</i>
+			</li>
+		</ul>
+	</div>
+
+	<nav class="g meta top-rule">
+		<span style="--c: 1 / 4; --cm: 1 / 3; --cs: 1 / 3">On-demand local AI</span>
+		<span style="--c: 4 / 7; --cm: 3 / 5" class="hide-s">MIT · Apache-2.0 weights</span>
+		<span style="--c: 7 / 10" class="hide-m">macOS · Linux · Windows</span>
+		<span style="--c: 10 / 13; --cm: 5 / 7; --cs: 3 / 5" class="links"><a href="https://github.com/pmndre/ping">GitHub ↗</a><a href="#shell">Live shell ↓</a><a href="#install">Install ↓</a></span>
+	</nav>
+</section>
+
+<!-- ============================================================ 01 · WHAT IT IS -->
+<section class="panel t-paper diff" id="different" aria-labelledby="diff-h">
+	<div class="guides g" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+
+	<div class="g meta bottom-rule">
+		<span style="--c: 1 / 4; --cm: 1 / 3; --cs: 1 / 3">01 — How it works</span>
+		<span style="--c: 4 / 7; --cm: 3 / 5" class="hide-s">Zero prerequisites</span>
+		<span style="--c: 7 / 10" class="hide-m">LookAtMyQuant + llama.cpp</span>
+		<span style="--c: 10 / 13; --cm: 5 / 7; --cs: 3 / 5" class="r">0 GB at rest</span>
+	</div>
+
+	<div class="g diff-head">
+		<h2 id="diff-h" class="h2" style="--c: 1 / 7; --cm: 1 / -1">Local models shouldn&rsquo;t hog your RAM all day.</h2>
+		<p class="small" style="--c: 8 / 13; --cm: 1 / -1">Most local servers pin gigabytes of weights in memory from the moment you start them, and leave you to pick quants, engines, and flags by hand. <code>pingd</code> inspects your machine, downloads verified weights from public Hugging Face repos, and stays at zero memory until a request arrives.</p>
+	</div>
+
+	<div class="g diff-cols">
+		<div class="diff-col" style="--c: 1 / 6; --cm: 1 / -1">
+			<p class="diff-h accent-rule"><span>Core scheduler</span><i>What makes pingd different</i></p>
+			<ol class="diff-list">
+				<li><i>01.1</i><b>On-demand scheduler</b><span>Starts idle with nothing loaded. Incoming OpenAI requests wake the right model on the fly, queue cleanly during swaps, and release memory after 15 minutes of quiet (<code>--idle-timeout</code>).</span></li>
+				<li><i>01.2</i><b>Speculative drafting &amp; SSD splits</b><span>Runs an isolated LookAtMyQuant runtime on Apple Silicon and Linux NVIDIA CUDA, with a 179 MB 4-bit DSpark drafter for Inkling-2-Mini and flash-split builds that stream cold experts from SSD when RAM is tight.</span></li>
+				<li><i>01.3</i><b>Apple Silicon GPU memory control</b><span>macOS caps GPU-wired RAM around 75%. <code>pingd setup</code> lets you reserve a fixed slice for macOS and apps, previewing how model picks shift live. At launch, a process-bound root guard sets <code>sysctl iogpu.wired_limit_mb</code> and restores <code>0</code> on exit, crash, or <code>SIGKILL</code>.</span></li>
+				<li><i>01.4</i><b>Zero prerequisites</b><span>No Node, npm, Homebrew, or compiler toolchain needed. The installer places a private official Node runtime in <code>~/.ping</code>, checks SHA-256 hashes, and installs <code>pingd</code> on your <code>PATH</code> without shadowing system <code>ping</code>.</span></li>
+				<li><i>01.5</i><b>Cross-platform fallback</b><span>Falls back automatically to prebuilt <code>llama-server</code> (<code>llama.cpp</code>) and Unsloth Dynamic GGUF builds on Windows, Intel Macs, AMD GPUs, and CPU-only machines.</span></li>
+			</ol>
+		</div>
+		<div class="diff-col" style="--c: 6 / 13; --cm: 1 / -1">
+			<p class="diff-h"><span>Models, tooling &amp; API</span><i>Built for daily work and embedding</i></p>
+			<ol class="diff-list diff-grid">
+				<li><i>01.6</i><b>Qwen4-35B-A3B</b><span>35B MoE with 3B active parameters. Stronger reasoning, knowledge, and agentic tool use, picked automatically when an in-RAM build fits on 24+ GB Apple Silicon, 16+ GB CUDA, or a 16 GB Mac with a raised GPU cap.</span></li>
+				<li><i>01.7</i><b>Inkling-2-Mini</b><span>26.4B MoE with 5.4B active parameters. Compact footprint with 115–140 tok/s drafted decode and up to 1,784 tok/s prefill on M5 Max via its 179 MB drafter. Picked on tighter RAM, low disk, or CPU.</span></li>
+				<li><i>01.8</i><b>Pairs straight with Pine</b><span>Run <code>pingd endpoints</code> or hit <code>GET /ping/endpoints</code> to print ready-to-use <a class="inline-link" href="https://pine.pmnd.re">Pine</a> <code>models.json</code> config for every installed model. No cloud API keys or manual provider setup.</span></li>
+				<li><i>01.9</i><b>Resumable, verified downloads</b><span>Pulls directly from public Hugging Face repositories with no account or token. Resumes interrupted transfers and verifies SHA-256 checksums before use.</span></li>
+				<li><i>01.10</i><b>Config-file discovery</b><span>Bind <code>host</code> and <code>port</code> live in <code>~/.ping/config.json</code> (or <code>%LOCALAPPDATA%\ping\config.json</code> on Windows) instead of CLI flags, so local apps can read the live endpoint directly.</span></li>
+				<li><i>01.11</i><b>Background daemon &amp; dashboard</b><span>Manage the daemon with <code>pingd start --wait</code>, <code>status</code>, and <code>stop</code>, inspect hardware with <code>pingd doctor</code>, read <code>pingd logs</code>, or open the live SSE web dashboard at <code>127.0.0.1:7464</code>.</span></li>
+				<li><i>01.12</i><b>Embed in any app</b><span>Zero runtime dependencies. Drive <code>pingd</code> as a subprocess with <code>--json</code> NDJSON and <code>GET /ping/events</code>, or import <code>PingServer</code> directly in Node.</span></li>
+				<li><i>01.13</i><b>Offline &amp; self-updating</b><span>Update the app bundle anytime with <code>pingd upgrade</code> while reusing the cached Node runtime, or pass <code>--offline</code> to refuse all network downloads.</span></li>
+			</ol>
+		</div>
+	</div>
+</section>
+
+<!-- ============================================================ 02 · LIVE MACOS SHELL -->
+<section class="panel t-dark shell-sec" id="shell" aria-labelledby="shell-h">
+	<div class="guides g" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+
+	<div class="g meta bottom-rule">
+		<span style="--c: 1 / 4; --cm: 1 / 3; --cs: 1 / 3">02 — In the terminal</span>
+		<span style="--c: 4 / 7; --cm: 3 / 5" class="hide-s">Setup → Download → Schedule</span>
+		<span style="--c: 7 / 10" class="hide-m">On-demand load &amp; swap</span>
+		<span style="--c: 10 / 13; --cm: 5 / 7; --cs: 3 / 5" class="r shell-mem" data-shell-mem>RAM · 0.0 GB</span>
+	</div>
+
+	<div class="g shell-head">
+		<h2 id="shell-h" class="h2" style="--c: 1 / 7; --cm: 1 / -1">From first setup to idle unload.</h2>
+		<p class="small dim" style="--c: 8 / 13; --cm: 1 / -1">Run <code>pingd setup</code> once to inspect your Mac, raise the GPU memory limit, and pull verified weights. Start <code>pingd</code> at 0 GB, watch incoming OpenAI calls load and swap models on demand, and drop back to zero when the queue goes quiet.</p>
+	</div>
+
+	<div class="g shell-controls-row">
+		<div class="shell-bar" style="--c: 1 / -1">
+			<div class="shell-chapters" role="tablist" aria-label="Simulation chapters" data-shell-chapters>
+				<button type="button" role="tab" data-chapter="setup" aria-selected="true"><i>01</i>Setup</button>
+				<button type="button" role="tab" data-chapter="download" aria-selected="false"><i>02</i>Download</button>
+				<button type="button" role="tab" data-chapter="idle" aria-selected="false"><i>03</i>Idle 0 GB</button>
+				<button type="button" role="tab" data-chapter="serve" aria-selected="false"><i>04</i>Load &amp; Serve</button>
+				<button type="button" role="tab" data-chapter="swap" aria-selected="false"><i>05</i>Swap Models</button>
+				<button type="button" role="tab" data-chapter="unload" aria-selected="false"><i>06</i>Idle Unload</button>
+			</div>
+			<div class="shell-actions">
+				<button type="button" class="shell-btn" data-shell-toggle aria-label="Pause simulation">Pause</button>
+				<button type="button" class="shell-btn" data-shell-replay aria-label="Replay simulation">Replay</button>
+			</div>
+		</div>
+	</div>
+
+	<div class="g shell-stage-row">
+		<div class="shell-stage" style="--c: 1 / -1">
+			<div class="mac-window" data-mac-shell>
+				<div class="mac-chrome">
+					<div class="mac-lights" aria-hidden="true">
+						<i class="mac-dot red"></i>
+						<i class="mac-dot yellow"></i>
+						<i class="mac-dot green"></i>
+					</div>
+					<div class="mac-title mono" data-shell-title>dev@m4-pro — pingd — zsh</div>
+					<div class="mac-status mono" data-shell-badge>
+						<i class="mac-led" data-shell-led aria-hidden="true"></i>
+						<span data-shell-phase>setup</span>
+					</div>
+				</div>
+				<div class="mac-body mono" data-shell-screen aria-live="off" role="region" aria-label="Simulated macOS terminal running pingd"></div>
+				<div class="mac-foot mono">
+					<span data-shell-caption>Probing Apple M4 Pro · 24 GB unified RAM</span>
+					<span class="mac-meter">
+						<span class="mac-meter-label">LOADED</span>
+						<span class="mac-meter-track"><i class="mac-meter-fill" data-shell-meter></i></span>
+						<span class="mac-meter-val" data-shell-ram-val>0.0 / 20 GB</span>
+					</span>
+				</div>
+			</div>
+		</div>
+	</div>
+</section>
+
+<!-- ============================================================ 03 · HARDWARE & MODELS -->
+<section class="panel t-light matrix" id="hardware" aria-labelledby="hw-h">
+	<div class="guides g" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+
+	<div class="g meta bottom-rule">
+		<span style="--c: 1 / 4; --cm: 1 / 3; --cs: 1 / 3">03 — Hardware &amp; API</span>
+		<span style="--c: 4 / 7; --cm: 3 / 5" class="hide-s">Automatic runtime selection</span>
+		<span style="--c: 7 / 10" class="hide-m">MLX · CUDA · llama.cpp</span>
+		<span style="--c: 10 / 13; --cm: 5 / 7; --cs: 3 / 5" class="r">→ Best build picked</span>
+	</div>
+
+	<div class="g body">
+		<div class="copy" style="--c: 1 / 6; --cm: 1 / -1">
+			<h2 id="hw-h" class="h2">Fits the machine<br>in front of you.</h2>
+			<ol class="src" data-profile-list>
+				<li class="on" data-profile="mac16">Apple Silicon 16 GB</li>
+				<li data-profile="mac24">Apple Silicon 24 GB</li>
+				<li data-profile="mac64">Apple Silicon 36+ GB</li>
+				<li data-profile="cuda">Linux · CUDA</li>
+				<li data-profile="windows">Windows</li>
+				<li data-profile="cpu">Intel / AMD / CPU</li>
+				<li data-profile="pine">Pair with Pine</li>
+				<li data-profile="embed">Embed · Node / CLI</li>
+			</ol>
+			<p class="small">Hover or click a profile to see what <code>pingd setup</code> picks, which runtime and drafter it runs, and how clients connect to it.</p>
+		</div>
+
+		<div class="stage" style="--c: 6 / 13; --cm: 1 / -1">
+			<div class="show-cap" aria-live="polite">
+				<p class="on" data-profile-cap><i>03.01</i><span data-cap-text>16 GB MacBook: reserve 2 GB for macOS to unlock Qwen4 11.8 GB in RAM, or run drafted Inkling-2-Mini without sudo.</span></p>
+			</div>
+
+			<div class="spec-card" data-spec-card>
+				<div class="spec-top mono">
+					<span class="spec-hw" data-spec-hw>Apple M3 / M4 · 16 GB Unified RAM</span>
+					<span class="spec-rt" data-spec-rt>LookAtMyQuant · mlx</span>
+				</div>
+
+				<div class="spec-models" data-spec-models></div>
+
+				<p class="spec-note" data-spec-note></p>
+
+				<div class="spec-code-wrap">
+					<div class="spec-code-h mono">
+						<span data-spec-code-label>Command</span>
+						<button type="button" class="copy-btn spec-copy" data-spec-copy>Copy</button>
+					</div>
+					<pre class="spec-code mono" data-spec-code></pre>
+				</div>
+			</div>
+		</div>
+	</div>
+</section>
+
+<!-- ============================================================ 04 · INSTALL -->
+<section class="panel t-paper install" id="install" aria-labelledby="install-h">
+	<div class="guides g" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+
+	<div class="g meta bottom-rule">
+		<span style="--c: 1 / 4; --cm: 1 / 3; --cs: 1 / 3">04 — Install</span>
+		<span style="--c: 4 / 7; --cm: 3 / 5" class="hide-s">One command</span>
+		<span style="--c: 7 / 10" class="hide-m">Private Node runtime · SHA-256 verified</span>
+		<span style="--c: 10 / 13; --cm: 5 / 7; --cs: 3 / 5" class="r">MIT</span>
+	</div>
+
+	<div class="g headline">
+		<h2 id="install-h" class="wide" style="--c: 1 / 9; --cm: 1 / 5; --cs: 1 / -1">Run it<br>locally</h2>
+		<p class="wide r" style="--c: 9 / 13; --cm: 5 / 7; --cs: 1 / -1" aria-label="Port 7464">:74<br>—64</p>
+	</div>
+
+	<div class="g cards">
+		<div class="card dark dl" style="--c: 1 / -1" data-dl>
+			<div class="card-h dl-h">
+				<span>Installer · <b data-dl-seen>for your computer</b> · <em class="ver-tag" data-dl-version>v0.1.2</em></span>
+				<span class="os-tabs" role="tablist" aria-label="Operating system">
+					<button type="button" role="tab" data-os="unix" aria-selected="true">macOS &amp; Linux</button>
+					<button type="button" role="tab" data-os="win" aria-selected="false">Windows</button>
+				</span>
+				<i>04.1</i>
+			</div>
+
+			<div class="dl-os" data-os="unix">
+				<div class="dl-main">
+					<p class="card-big">Install pingd<span>macOS (Apple Silicon &amp; Intel) · Linux (x64 &amp; arm64)</span></p>
+					<div class="cmd cmd-hero">
+						<code><span>$</span> curl -fsSL https://raw.githubusercontent.com/pmndre/ping/main/install.sh | sh</code>
+						<button type="button" class="copy-btn" data-copy="curl -fsSL https://raw.githubusercontent.com/pmndre/ping/main/install.sh | sh">Copy</button>
+					</div>
+					<p class="dl-note">Fetches an isolated official Node runtime into <code>~/.ping</code>, verifies SHA-256 checksums, and puts <code>pingd</code> on your <code>PATH</code>. Update anytime with <code>pingd upgrade</code>.</p>
+				</div>
+				<div class="dl-pm">
+					<p class="dl-pm-h"><span>Quick start</span><em>3 commands</em></p>
+					<div class="cmd">
+						<code><span>$</span> pingd setup      # pick models</code>
+						<code><span>$</span> pingd endpoints  # Pine JSON</code>
+						<code><span>$</span> pingd            # idle on :7464/v1</code>
+						<button type="button" class="copy-btn" data-copy="pingd setup">Copy</button>
+					</div>
+					<p class="dl-note">Uninstall cleanly anytime by removing <code>~/.local/bin/pingd</code> and <code>~/.ping</code>.</p>
+				</div>
+			</div>
+
+			<div class="dl-os" data-os="win" hidden>
+				<div class="dl-main">
+					<p class="card-big">Install pingd<span>Windows 10 &amp; 11 · PowerShell · llama-server + Unsloth GGUF</span></p>
+					<div class="cmd cmd-hero">
+						<code><span>&gt;</span> irm https://raw.githubusercontent.com/pmndre/ping/main/install.ps1 | iex</code>
+						<button type="button" class="copy-btn" data-copy="irm https://raw.githubusercontent.com/pmndre/ping/main/install.ps1 | iex">Copy</button>
+					</div>
+					<p class="dl-note">Installs per-user into <code>%LOCALAPPDATA%\ping</code> with a private Node runtime and verified checksums. Update anytime with <code>pingd upgrade</code>.</p>
+				</div>
+				<div class="dl-pm">
+					<p class="dl-pm-h"><span>Quick start</span><em>PowerShell</em></p>
+					<div class="cmd">
+						<code><span>&gt;</span> pingd setup      # pick models</code>
+						<code><span>&gt;</span> pingd endpoints  # Pine JSON</code>
+						<code><span>&gt;</span> pingd            # idle on :7464/v1</code>
+						<button type="button" class="copy-btn" data-copy="pingd setup">Copy</button>
+					</div>
+					<p class="dl-note">Uninstall cleanly anytime by removing <code>%LOCALAPPDATA%\ping</code>.</p>
+				</div>
+			</div>
+		</div>
+
+		<a class="card grey" style="--c: 1 / 8; --cm: 1 / -1" href="https://pine.pmnd.re">
+			<p class="card-h"><span>Companion · pine.pmnd.re</span><i>04.2</i></p>
+			<div class="pair-body">
+				<p class="card-big">Built to pair with Pine<span>Local agentic tool use with zero cloud keys ↗</span></p>
+				<p class="pair-desc">Run <code>pingd endpoints</code> and hand the output straight to Pine. Your background agents wake up, call local models on demand, and let RAM drop back to 0 GB when they finish.</p>
+			</div>
+		</a>
+
+		<a class="card outline" style="--c: 8 / 13; --cm: 1 / -1" href="https://github.com/pmndre/ping">
+			<p class="card-h"><span>Source · MIT</span><i>04.3</i></p>
+			<p class="card-big">GitHub<span>pmndre/ping ↗</span></p>
+		</a>
+	</div>
+
+	<footer class="g meta top-rule">
+		<span style="--c: 1 / 4; --cm: 1 / 3; --cs: 1 / 3">Ping</span>
+		<span style="--c: 4 / 7; --cm: 3 / 5" class="hide-s">ping.pmnd.re</span>
+		<span style="--c: 7 / 10" class="hide-m">On-demand local AI scheduler</span>
+		<span style="--c: 10 / 13; --cm: 5 / 7; --cs: 3 / 5" class="r">2026</span>
+	</footer>
+</section>
+
+</main>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+	<symbol id="logo" viewBox="0 0 3280 800"><rect x="280" y="560" width="240" height="240" fill="currentColor" fill-opacity="0.33"/><rect x="280" y="280" width="240" height="240" fill="currentColor" fill-opacity="0.33"/><rect x="0" y="280" width="240" height="240" fill="currentColor" fill-opacity="0.33"/><path fill-rule="evenodd" clip-rule="evenodd" d="M560 0H280V240H560V520H800V0H560Z" fill="currentColor"/><rect x="1200" y="0" width="240" height="240" fill="currentColor" fill-opacity="0.33"/><path fill-rule="evenodd" clip-rule="evenodd" d="M1200 280H920V520H1200V800H1440V280H1200Z" fill="currentColor"/><rect x="1560" y="280" width="240" height="240" fill="currentColor" fill-opacity="0.33"/><rect x="1560" y="560" width="240" height="240" fill="currentColor" fill-opacity="0.33"/><rect x="2120" y="560" width="240" height="240" fill="currentColor" fill-opacity="0.33"/><path fill-rule="evenodd" clip-rule="evenodd" d="M2120 0H1840V240H2120V520H2360V0H2120Z" fill="currentColor"/><rect x="2760" y="0" width="240" height="240" fill="currentColor" fill-opacity="0.33"/><rect x="3040" y="0" width="240" height="240" fill="currentColor" fill-opacity="0.33"/><rect x="2480" y="280" width="240" height="240" fill="currentColor" fill-opacity="0.33"/><rect x="2480" y="560" width="240" height="240" fill="currentColor" fill-opacity="0.33"/><rect x="2760" y="560" width="240" height="240" fill="currentColor" fill-opacity="0.33"/><path fill-rule="evenodd" clip-rule="evenodd" d="M3040 280H2760V520H3040V800H3280V280H3040Z" fill="currentColor"/></symbol>
+</svg>
+</body>
+</html>
