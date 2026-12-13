@@ -9,8 +9,8 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/jetbrains-mono.woff2" as="font" type="font/woff2" crossorigin>
-  <script type="module" crossorigin src="/assets/index-B29TtAZ_.js"></script>
-  <link rel="stylesheet" crossorigin href="/assets/index-DFuo6MEp.css">
+  <script type="module" crossorigin src="/assets/index-DQD-ITr1.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-DhjxPzkR.css">
 </head>
 <body>
 <main>
@@ -116,21 +116,29 @@
 		<span style="--c: 1 / 4; --cm: 1 / 3; --cs: 1 / 3">02 — Preview</span>
 		<span style="--c: 4 / 7; --cm: 3 / 5" class="hide-s">Setup · Download · Load · Swap</span>
 		<span style="--c: 7 / 10" class="hide-m">127.0.0.1:7464/v1</span>
-		<span style="--c: 10 / 13; --cm: 5 / 7; --cs: 3 / 5" class="r">Local daemon</span>
+		<div style="--c: 10 / 13; --cm: 5 / 7; --cs: 3 / 5" class="r shell-tools">
+			Local daemon
+			<button type="button" data-zoom aria-label="Enlarge terminal" aria-controls="display" aria-pressed="false" hidden>
+				<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></svg>
+			</button>
+		</div>
 	</div>
 
 	<div class="g shell-wrap">
-		<div class="mac-window" style="--c: 2 / 12; --cm: 1 / -1" data-mac-shell>
-			<div class="mac-chrome">
-				<div class="mac-lights" aria-hidden="true">
-					<i class="mac-dot red"></i>
-					<i class="mac-dot yellow"></i>
-					<i class="mac-dot green"></i>
+		<div class="mac-window" data-mac-shell>
+			<img src="/assets/ping-macbook-Cajdhjew.webp" width="3084" height="2240" loading="lazy" alt="MacBook Pro running pingd on a white background">
+			<div class="mac-display" id="display">
+				<div class="mac-chrome">
+					<div class="mac-lights" aria-hidden="true">
+						<i class="mac-dot red"></i>
+						<i class="mac-dot yellow"></i>
+						<i class="mac-dot green"></i>
+					</div>
+					<div class="mac-title mono" data-shell-title>pingd — zsh</div>
+					<div></div>
 				</div>
-				<div class="mac-title mono" data-shell-title>pingd — zsh</div>
-				<div></div>
+				<div class="mac-body mono" data-shell-screen aria-live="off" role="region" aria-label="Simulated macOS terminal running pingd"></div>
 			</div>
-			<div class="mac-body mono" data-shell-screen aria-live="off" role="region" aria-label="Simulated macOS terminal running pingd"></div>
 		</div>
 	</div>
 </section>

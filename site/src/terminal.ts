@@ -617,7 +617,8 @@ export function mountMacShell(): void {
 
 	const titleEl = root.querySelector<HTMLElement>("[data-shell-title]");
 	const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-	let elapsed = reduced ? 14800 : 900;
+	// Start on the same active request as the still image, then play the full loop.
+	let elapsed = 14700;
 	let visible = true;
 	let lastNow = performance.now();
 	let lastHtml = "";
@@ -648,6 +649,16 @@ export function mountMacShell(): void {
 		},
 		{ threshold: 0.1 },
 	).observe(root);
+
+	const zoom = document.querySelector<HTMLButtonElement>("[data-zoom]");
+	if (zoom) {
+		zoom.hidden = false;
+		zoom.addEventListener("click", () => {
+			const enlarged = root.classList.toggle("zoomed");
+			zoom.setAttribute("aria-pressed", String(enlarged));
+			screen.scrollLeft = 0;
+		});
+	}
 
 	paint();
 	if (!reduced) requestAnimationFrame(tick);

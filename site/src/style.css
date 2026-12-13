@@ -257,14 +257,67 @@ main { padding-top: var(--m); }
 
 /* ---------------------------------------------------------------- 02 · shell */
 
-.shell-wrap {
-	padding-block: calc(var(--u) * 7);
+.shell-tools { display: flex; align-items: center; gap: 4px; }
+.shell-tools button {
+	padding: 12px;
+	background: none;
+	border: 0;
+	cursor: pointer;
 }
-
-/* Clean macOS Terminal window aligned to the Swiss grid with Poimandres palette */
+.shell-tools .ico { width: 20px; height: 20px; transition: transform .2s var(--ease); }
+.shell-tools button:hover .ico { transform: scale(1.12); }
+.shell-tools button:focus-visible { outline: 2px solid; outline-offset: -4px; }
+.shell-tools button[aria-pressed="true"] { background: var(--ink); color: var(--pure); }
+.shell-wrap { background: var(--pure); }
 .mac-window {
 	position: relative;
+	justify-self: center;
+	width: min(154%, max(920px, (100svh - 48px) * 3084 / 2240));
+	container-type: inline-size;
+}
+.mac-window img {
+	display: block;
 	width: 100%;
+	height: auto;
+	mask-image: linear-gradient(to right, transparent, black 12% 88%, transparent);
+}
+
+/* The terminal occupies (655, 263) to (2429, 1369) in the 3084 × 2240 render. */
+.mac-display {
+	position: absolute;
+	inset: 11.74% 21.23% 38.86%;
+	display: flex;
+	flex-direction: column;
+	background: #191e27;
+	font-size: 1.01cqw;
+}
+.mac-display:has([data-shell-screen]:empty) { visibility: hidden; }
+.mac-window:not(.zoomed) .mac-chrome {
+	height: 3em;
+	padding-inline: 1.4em;
+	background: #202532;
+}
+.mac-window:not(.zoomed) .mac-title { color: #b8c1d2; font-size: 1em; font-weight: 700; }
+.mac-window:not(.zoomed) .mac-lights { gap: .6em; }
+.mac-window:not(.zoomed) .mac-dot { width: .8em; height: .8em; }
+.mac-window:not(.zoomed) .mac-body {
+	height: auto;
+	flex: 1;
+	font-size: 1em;
+	line-height: 1.46;
+	padding: 1.25em 1.6em;
+	--pm-darker-gray: #abb4a9;
+	--pm-bluish-gray-bright: #abb4a9;
+	--pm-lower-blue: #82e3dd;
+	--pm-mint: #d6fb46;
+	--pm-yellow: #ffa462;
+}
+
+/* The original standalone window doubles as a readable close-up on small screens. */
+.mac-window.zoomed { width: 100%; max-width: 1120px; padding-block: calc(var(--u) * 6); }
+.mac-window.zoomed img { display: none; }
+.zoomed .mac-display {
+	position: static;
 	border-radius: 10px;
 	overflow: clip;
 	background: var(--pm-bg);
@@ -315,12 +368,13 @@ main { padding-top: var(--m); }
 .mac-body::-webkit-scrollbar-thumb { background: rgb(166 172 205 / 0.25); border-radius: 999px; }
 
 @media (max-width: 1023px) {
-	.shell-wrap { padding-block: calc(var(--u) * 5); }
+	.mac-window.zoomed { padding-block: calc(var(--u) * 5); }
 	.mac-body { height: 390px; padding: 16px 18px; font-size: 12px; }
 }
 @media (max-width: 639px) {
-	.shell-wrap { padding-block: calc(var(--u) * 4); }
-	.mac-body { height: 350px; padding: 14px 14px; font-size: 11px; line-height: 1.5; }
+	.mac-window.zoomed { padding-block: calc(var(--u) * 4); }
+	.mac-body { height: 350px; padding: 14px; font-size: 11px; line-height: 1.5; }
+	.shell-tools { letter-spacing: 0; gap: 0; }
 }
 
 /* Poimandres ANSI terminal classes (github.com/drcmda/poimandres-theme) */
