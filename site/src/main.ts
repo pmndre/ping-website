@@ -1,113 +1,93 @@
-import { mountMacShell } from "./terminal";
+import { landscape } from './landscape';
+import { terminal } from './terminal';
 
-const still = matchMedia("(prefers-reduced-motion: reduce)");
-
-// ---- scroll-driven motion (CSS scroll timelines with JS fallback) ----
-
-const FOLLOW: Array<[string, "page" | "top" | "arrive" | "enter"]> = [
-	[".hatch .fill", "page"],
-	[".crop", "top"],
-	[".mac-window", "arrive"],
-	[".stats li", "enter"],
-];
-const timelines = CSS.supports("animation-timeline: view()") && CSS.supports("animation-range: cover");
-
-if (!still.matches && timelines) {
-	document.documentElement.classList.add("scrolls");
-} else if (!still.matches) {
-	type Mover = { el: HTMLElement; kind: (typeof FOLLOW)[number][1]; top: number; height: number; v: number };
-	const movers: Mover[] = FOLLOW.flatMap(([sel, kind]) =>
-		[...document.querySelectorAll<HTMLElement>(sel)].map((el) => ({ el, kind, top: 0, height: 0, v: NaN })),
-	);
-	const measure = () => {
-		for (const m of movers) {
-			let top = 0;
-			for (let el: HTMLElement | null = m.el; el; el = el.offsetParent as HTMLElement | null) top += el.offsetTop;
-			m.top = top;
-			m.height = m.el.offsetHeight;
-		}
-	};
-	const clamp = (n: number) => Math.min(1, Math.max(0, n));
-	const aimOf = (m: Mover, y: number, screen: number) => {
-		if (m.kind === "page") return clamp(y / Math.max(1, document.documentElement.scrollHeight - screen));
-		if (m.kind === "top") return clamp(y / screen);
-		const from = m.top - screen;
-		if (m.kind === "arrive") return clamp((y - from) / ((m.height + screen) / 2));
-		return clamp((y - from) / Math.max(1, Math.min(m.height, screen)));
-	};
-	let queued = false;
-	const frame = () => {
-		queued = false;
-		const y = scrollY;
-		const screen = innerHeight;
-		for (const m of movers) {
-			const v = aimOf(m, y, screen);
-			if (Math.abs(v - m.v) < 0.0001) continue;
-			m.v = v;
-			m.el.style.setProperty("--v", v.toFixed(4));
-		}
-	};
-	const follow = () => {
-		if (!queued) {
-			queued = true;
-			requestAnimationFrame(frame);
-		}
-	};
-	measure();
-	document.documentElement.classList.add("moves");
-	frame();
-	addEventListener("scroll", follow, { passive: true });
-	new ResizeObserver(() => {
-		measure();
-		follow();
-	}).observe(document.querySelector("main") ?? document.body);
-}
-
-// ---- mount animated macOS shell ----
-
-mountMacShell();
-
-// ---- copy buttons ----
-
-for (const button of document.querySelectorAll<HTMLButtonElement>("[data-copy]")) {
-	button.addEventListener("click", async () => {
-		const text = button.dataset.copy ?? "";
-		if (!text) return;
-		try {
-			await navigator.clipboard.writeText(text);
-			button.textContent = "Copied";
-		} catch {
-			button.textContent = "Select it";
-		}
-		setTimeout(() => (button.textContent = "Copy"), 1600);
-	});
-}
-
-// ---- 03 · Install card (OS detection + latest GitHub release) ----
-
-const card = document.querySelector<HTMLElement>("[data-dl]");
-if (card) {
-	const tabs = [...card.querySelectorAll<HTMLButtonElement>(".os-tabs [data-os]")];
-	const panes = [...card.querySelectorAll<HTMLElement>(".dl-os")];
-	const show = (os: "unix" | "win") => {
-		for (const tab of tabs) tab.setAttribute("aria-selected", String(tab.dataset.os === os));
-		for (const pane of panes) pane.hidden = pane.dataset.os !== os;
-	};
-	for (const tab of tabs) {
-		tab.addEventListener("click", () => show(tab.dataset.os as "unix" | "win"));
+function install() {
+	const link = document.querySelector<HTMLAnchorElement>('#install')!;
+	const panel = document.querySelector<HTMLElement>('#installer')!;
+	// Keep the documentation link if the browser lacks native popovers.
+	if (!panel.showPopover) return;
+	panel.hidden = false;
+	const trigger = document.createElement('button');
+	trigger.id = link.id;
+	trigger.className = link.className;
+	trigger.popoverTargetElement = panel;
+	trigger.append(...link.childNodes);
+	link.replaceWith(trigger);
+	const buttons = panel.querySelectorAll<HTMLButtonElement>('.os button');
+	const command = panel.querySelector<HTMLElement>('#command')!;
+	const host = panel.querySelector<HTMLElement>('#host')!;
+	const copy = panel.querySelector<HTMLButtonElement>('#copy')!;
+	let reset: number;
+	function pick(os: string) {
+		for (const button of buttons) button.setAttribute('aria-pressed', String(button.value === os));
+		const base = 'https://raw.githubusercontent.com/pmndre/ping/main/install';
+		host.textContent = os === 'win' ? 'PowerShell' : 'your terminal';
+		command.textContent = os === 'win' ? `irm ${base}.ps1 | iex` : `curl -fsSL ${base}.sh | sh`;
+		copy.textContent = 'Copy command';
 	}
-
-	const ua = navigator.userAgent;
-	const isWin = /Windows/.test(ua);
-	show(isWin ? "win" : "unix");
-
-	fetch("https://api.github.com/repos/pmndre/ping/releases/latest")
-		.then((r) => (r.ok ? r.json() : Promise.reject()))
-		.then((release: { tag_name?: string }) => {
-			if (!release.tag_name) return;
-			for (const v of card.querySelectorAll("[data-dl-version]")) {
-				v.textContent = release.tag_name;
-			}
-		})
-		.catch(() => {});
+	for (const button of buttons) button.onclick = () => pick(button.value);
+	pick(/Windows/.test(navigator.userAgent) ? 'win' : 'unix');
+	copy.onclick = async () => {
+		clearTimeout(reset);
+		try {
+			await navigator.clipboard.writeText(command.textContent!);
+			copy.textContent = 'Copied';
+		} catch {
+			getSelection()?.selectAllChildren(command);
+			copy.textContent = 'Copy the selected command';
+		}
+		reset = window.setTimeout(() => { copy.textContent = 'Copy command'; }, 2000);
+	};
+	function position() {
+		const box = trigger.getBoundingClientRect();
+		const below = box.bottom + 10, above = box.top - panel.offsetHeight - 10;
+		const room = innerHeight - panel.offsetHeight;
+		const top = below < room - 12 ? below : above > 12 ? above : room / 2;
+		panel.style.top = `${Math.round(top)}px`;
+		panel.style.left = `${Math.min(box.left, (innerWidth - panel.offsetWidth) / 2)}px`;
+	}
+	panel.addEventListener('beforetoggle', event => {
+		if ((event as ToggleEvent).newState === 'open') requestAnimationFrame(position);
+	});
+	panel.addEventListener('toggle', () => {
+		if (panel.matches(':popover-open')) panel.querySelector<HTMLButtonElement>('[aria-pressed=true]')?.focus();
+	});
+	window.addEventListener('resize', () => { if (panel.matches(':popover-open')) position(); });
 }
+
+function animate() {
+	const scene = landscape(document.querySelector<HTMLElement>('.landscape')!);
+	const shell = terminal();
+	const playback = document.querySelector<HTMLButtonElement>('.playback')!;
+	const replay = document.querySelector<HTMLButtonElement>('#replay')!;
+	const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+	let paused = reduced.matches;
+	let time = 0, demoStart = paused ? -17.7 : 0, last = 0, frame = 0;
+	function tick(now: number) {
+		const dt = Math.min(64, now - last) / 1000;
+		last = now;
+		const previous = time;
+		time += dt;
+		scene.tick(dt);
+		if (Math.floor(previous * 10) !== Math.floor(time * 10)) shell(time - demoStart);
+		frame = requestAnimationFrame(tick);
+	}
+	function sync() {
+		cancelAnimationFrame(frame);
+		last = performance.now();
+		scene.follow(!paused && !reduced.matches && !document.hidden, reduced.matches);
+		playback.setAttribute('aria-label', paused ? 'Resume animations' : 'Pause animations');
+		playback.querySelector('path')!.setAttribute('d', paused ? 'M3 2v12l11-6Z' : 'M4 2h3v12H4zm5 0h3v12H9z');
+		shell(time - demoStart);
+		if (!paused && !document.hidden) frame = requestAnimationFrame(tick);
+	}
+	playback.hidden = replay.hidden = false;
+	playback.onclick = () => { paused = !paused; sync(); };
+	replay.onclick = () => { demoStart = time; paused = false; sync(); };
+	reduced.onchange = () => { paused = reduced.matches; sync(); };
+	document.addEventListener('visibilitychange', sync);
+	sync();
+}
+
+install();
+animate();
