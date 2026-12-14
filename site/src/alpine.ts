@@ -119,6 +119,11 @@ export function lake({ w, h, Y, scale }: View) {
 	c.globalAlpha = 1;
 	const shore = layer(w, h - Y(340));
 	shore.translate(0, -Y(340));
+	const windows: {
+		x: number; y: number; bottom: number; color: string; width: number;
+		reflection: number; phase: number; period: number; lit: number; shimmer: number;
+	}[] = [];
+	const lampRand = random(5749);
 	const banks = [
 		[0,376,.15,405,.26,403,.364,424,.426,423,.516,437,.588,441],
 		[.458,453,.527,448,.653,430,.7,421,.743,416,.866,382,1,366],
@@ -148,10 +153,12 @@ export function lake({ w, h, Y, scale }: View) {
 			if (rand() < .38) box(shore, color, x - 2, bottom, rand() * 14 + 1);
 			box(c, color + 'ab', x, bottom - horizon, 1, round((bottom - y + tree) * .45));
 			if (k === 1 && x > w * .56 && x < w * .79 && rand() < .61) {
-				const house = bottom - round(4 + rand() * min(15 * scale, length));
-				box(shore, '#222951', x - 3, house, 4, 3);
-				box(shore, rand() > .5 ? '#ffae5b' : '#ffdda1', x - 2, house + 1, rand() > .7 ? 2 : 1);
-				box(c, '#ffbe949c', x, bottom - horizon, 1, rand() * 5);
+				windows.push({
+					x, y: bottom - round(3 + rand() * min(15 * scale, length)), bottom,
+					color: rand() > .5 ? '#ffb962' : '#ffedb2', width: rand() > .66 ? 2 : 1,
+					reflection: rand() * 5, phase: lampRand() * 20, period: 8 + lampRand() * 21,
+					lit: .68 + lampRand() * .26, shimmer: 1.1 + lampRand() * 2.4,
+				});
 			}
 		}
 	}
@@ -172,6 +179,18 @@ export function lake({ w, h, Y, scale }: View) {
 			if (r.light && pulse > .96) box(ctx, '#ffedc5', x, horizon + r.y, r.size * .52);
 		}
 		ctx.drawImage(shore.canvas, 0, Y(340));
+		// Independent household cycles, with a little shimmer while lit.
+		for (const light of windows) {
+			const age = (t + light.phase) % light.period;
+			const remaining = light.period * light.lit - age;
+			if (remaining <= 0) continue;
+			const pulse = sin(t * light.shimmer + light.phase);
+			ctx.globalAlpha = min(1, age * 5, remaining * 5) * (.84 + .16 * pulse);
+			box(ctx, light.color, light.x, light.y, light.width);
+			ctx.globalAlpha *= .38;
+			box(ctx, light.color, light.x, light.bottom + 1, 1, light.reflection * (.7 + .3 * pulse));
+		}
+		ctx.globalAlpha = 1;
 	};
 }
 
@@ -301,7 +320,7 @@ export function forest(c: Brush, { w, h, Y, scale }: View) {
 	c.imageSmoothingEnabled = false;
 	c.drawImage(hut, x, y, round(hut.width * s), round(hut.height * s));
 	const trees = [
-		[.001,523,167],[.044,502,101],[.089,493,142],[.139,490,80],[.361,559,54],[.404,556,43],
+		[.001,523,167],[.032,502,101],[.063,493,142],[.139,490,80],[.361,559,54],[.404,556,43],
 		[.68,565,46],[.739,569,69],[.787,555,76],[.826,546,103],[.881,535,164],[.932,507,95],[.995,517,180],
 	].map(([u, base, tall]) => {
 		const sprite = pine(round(tall * min(scale, w / 720)), rand, u < .5 ? 1 : -1);

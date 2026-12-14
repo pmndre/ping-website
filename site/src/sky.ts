@@ -189,7 +189,7 @@ export function sky(c: Brush, w: number, h: number, horizon: number, dawn: numbe
 	}
 	c.globalAlpha = 1;
 	saturn(c, px, py, r);
-	// A tiny moon travels behind the planet on the far half of its orbit.
+	// Keep the projected orbit clear of the limb, even at its narrowest point.
 	const radius = max(2, round(r * .093));
 	const moon = layer(2 * radius + 1, 2 * radius + 1);
 	for (let i = -radius; i <= radius; i++) {
@@ -216,11 +216,10 @@ export function sky(c: Brush, w: number, h: number, horizon: number, dawn: numbe
 			}
 		}
 		ctx.globalAlpha = 1;
-		const angle = t * .069 + 2.75;
-		const dx = cos(angle) * 1.42, dy = sin(angle) * .64 + dx * .46;
-		if (sin(angle) > 0 || dx * dx + dy * dy > 1) {
-			ctx.drawImage(moon.canvas, round(px + dx * r) - radius, round(py + dy * r) - radius);
-		}
+		const angle = t * .069 + 3.46;
+		const mx = round(px + cos(angle) * r * 1.48);
+		const my = round(py + sin(angle) * r * 1.22);
+		ctx.drawImage(moon.canvas, mx - radius, my - radius);
 		meteor(ctx, w * .39, h * .01, w * .083, (t + 5) % 7.8);
 		meteor(ctx, w * .92, h * .07, w * .075, (t + 3) % 10.3);
 		meteor(ctx, w * .53, h * .35, w * .065, (t + 8) % 14.3);

@@ -60,13 +60,18 @@ function compose(scene: HTMLElement, width: number, height: number) {
 		else present();
 		planes.push({ el, depth });
 	}
-	const nightEnd = max(1, Y(280));
-	plane(.08, 0, Y(451), ctx => {
-		const field = layer(w, Y(451));
-		const lights = sky(field, w, h, nightEnd, Y(398), mobile);
+	// Lower the distant horizon behind the centered desktop composition.
+	// Translate each depth independently so the near trees and cabin retain
+	// their height, rather than scaling the landscape to fit the space.
+	const ridgeY = (y: number) => Y(y + (mobile ? 0 : 32));
+	const shoreY = (y: number) => Y(y + (mobile ? 0 : 13));
+	const nightEnd = max(1, ridgeY(mobile ? 280 : 308));
+	plane(.08, 0, ridgeY(451), ctx => {
+		const field = layer(w, ridgeY(451));
+		const lights = sky(field, w, h, nightEnd, ridgeY(398), mobile);
 		return t => { ctx.drawImage(field.canvas, 0, 0); lights(ctx, t); };
 	});
-	const formation = mobile ? max(Y(339), h * (width < 350 ? .85 : .798)) : Y(346);
+	const formation = mobile ? max(Y(339), h * (width < 350 ? .85 : .798)) : Y(117);
 	for (const reverse of [true, false]) {
 		const lane = round(reverse ? h * .128 : formation);
 		plane(reverse ? .17 : .58, lane - 14, lane + 34, ctx => {
@@ -74,9 +79,9 @@ function compose(scene: HTMLElement, width: number, height: number) {
 			return t => draw(ctx, t);
 		});
 	}
-	plane(.26, Y(275), Y(453), ctx => mountains(ctx, view));
-	plane(.46, Y(340), h, ctx => {
-		const draw = lake(view);
+	plane(.26, ridgeY(275), ridgeY(453), ctx => mountains(ctx, { ...view, Y: ridgeY }));
+	plane(.46, shoreY(340), h, ctx => {
+		const draw = lake({ ...view, Y: shoreY });
 		return t => draw(ctx, t);
 	});
 	const bluff = layer(w, h - Y(330));

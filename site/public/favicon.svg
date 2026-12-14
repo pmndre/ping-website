@@ -1,1 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800"><style>path,rect{fill:#141414}@media (prefers-color-scheme:dark){path,rect{fill:#f2f2f0}}</style><rect x="280" y="560" width="240" height="240" fill-opacity="0.33"/><rect x="280" y="280" width="240" height="240" fill-opacity="0.33"/><rect x="0" y="280" width="240" height="240" fill-opacity="0.33"/><path fill-rule="evenodd" clip-rule="evenodd" d="M560 0H280V240H560V520H800V0H560Z"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" shape-rendering="crispEdges">
+  <rect width="32" height="32" rx="6" fill="#070e2b"/>
+  <path fill="#a08bbc" d="M2 21h2v-2h3v-2h3v2H8v2H5v2H2zM20 11h3V9h5V8h2v3h-5v2h-5z"/>
+  <path fill="#465697" d="M12 6h8v2h3v3h2v10h-2v3h-3v2h-8v-2H9v-3H7V11h2V8h3z"/>
+  <path fill="#ab7cac" d="M12 6h8v2h-3v2h-4v3h-2v4H9v3H7v-9h2V8h3z"/>
+  <path fill="#ffbf9e" d="M12 6h6v2h-5v2h-2v2H9v4H7v-5h2V8h3z"/>
+  <path fill="#ffe1bf" d="M2 22h5v-1h5v-2h4v-2h4v-2h4v-2h3v-2h3v3h-2v2h-4v2h-4v2h-4v2h-4v1H8v1H2z"/>
+</svg>

@@ -1,8 +1,12 @@
 // A condensed version of pingd's ANSI output. All times and clients are
 // fictional; nothing in the preview touches a local or remote endpoint.
 const frames = [...'⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏'];
-const ok = '<b>✓</b>';
-const prompt = '<em>~ ❯</em> ';
+// Fallback fonts give the spinner, ticks and arrows different advances.
+// Reserve one terminal cell for each, including the blank selection cursor.
+const cell = (glyph: string) => `<span class="cell">${glyph}</span>`;
+const ok = `<b>${cell('✓')}</b>`;
+const pointer = `<em>${cell('❯')}</em>`;
+const prompt = `<em>~</em> ${pointer} pingd`;
 const endpoint = 'http://127.0.0.1:7464/v1';
 const models = ['Qwen4-35B-A3B', 'Inkling-2-Mini'];
 const header = '<strong>ping</strong> <i>v0.1.3  lamq/mlx</i>';
@@ -10,14 +14,14 @@ const field = (key: string, text: string, icon = ok) => `  ${icon} <i>${key.padE
 
 function setup(t: number, short: boolean, spin: string) {
 	const lines = [
-		prompt + 'pingd setup', '',
+		prompt, '',
 		'<strong>ping</strong> <em>setup</em>  <i>·  Apple M4 Pro · 24 GB RAM</i>', '',
 	];
 	if (t < 2.25) {
 		const index = t < 1.05 ? 0 : 1;
 		lines.push('<em>?</em> <strong>macOS GPU memory limit:</strong>',
 			...['macOS default', 'Balanced (4 GB for OS)', 'High (2 GB for OS)'].map((name, i) =>
-				`  ${i === index ? `<em>❯ ${name.padEnd(23)}</em>` : `  ${name.padEnd(23)}`} <i>${18 + i * 2} GB for ping</i>`),
+				`  ${i === index ? `${pointer} <em>${name.padEnd(23)}</em>` : `  ${name.padEnd(23)}`} <i>${18 + i * 2} GB for ping</i>`),
 			'', `  <i>Top model pick:</i> <b>Qwen4-35B-A3B ${index ? '14.0' : '11.8'} GB</b>`, '',
 			'  <i>↑/↓ move · Enter continue</i>');
 	} else if (t < 6.1) {
@@ -28,7 +32,8 @@ function setup(t: number, short: boolean, spin: string) {
 		['14.0', '11.8', ' 8.9', ' 5.4'].forEach((gb, i) => {
 			const checked = i === 0 || (i === 2 && second);
 			const label = `${models[i >> 1].padEnd(15)} ${gb} GB build`;
-			lines.push(`  ${i === index ? '<em>❯</em>' : ' '} ${checked ? '<b>[✓]</b>' : '<i>[ ]</i>'} ${i === index ? `<em>${label}</em>` : label}${!short && i % 2 === 0 ? '  <b>(recommended)</b>' : ''}`);
+			const checkbox = checked ? `<b>[${cell('✓')}]</b>` : '<i>[ ]</i>';
+			lines.push(`  ${i === index ? pointer : ' '} ${checkbox} ${i === index ? `<em>${label}</em>` : label}${!short && i % 2 === 0 ? '  <b>(recommended)</b>' : ''}`);
 		});
 		lines.push('', '  <i>↑/↓ move · Space toggle · Enter commit</i>');
 	} else {
@@ -39,9 +44,9 @@ function setup(t: number, short: boolean, spin: string) {
 		lines.push(`${ok} <i>GPU memory</i>  20 GB for ping · 4 GB for OS`,
 			`${ok} <i>Runtime   </i>  LookAtMyQuant (mlx)`, '',
 			`${progress >= .7 ? ok : spin} ${models[0]} <i>· 21.9 GB on disk</i>`,
-			`${done ? ok : progress >= .7 ? spin : '<i>○</i>'} ${models[1]} <i>· 9.1 GB on disk</i>`, '',
+			`${done ? ok : progress >= .7 ? spin : `<i>${cell('○')}</i>`} ${models[1]} <i>· 9.1 GB on disk</i>`, '',
 			`  <em>${'━'.repeat(n)}</em><i>${'─'.repeat(size - n)}</i>  <strong>${Math.floor(progress * 100)}%</strong>`,
-			'', done ? '<b>Ready.</b> Run <em>pingd</em> to start the scheduler.' : `<em>${spin}</em> <i>Downloading model weights…</i>`);
+			'', done ? `${ok} <i>Starting the scheduler…</i>` : `<em>${spin}</em> <i>Downloading model weights…</i>`);
 	}
 	return lines;
 }
@@ -63,9 +68,9 @@ function daemon(t: number, short: boolean, spin: string) {
 	const model = idle ? '<mark>idle (0 GB loaded)</mark>' : `${models[current.model]} <i>${current.model ? '8.9 GB' : '14.0 GB'}</i>`;
 	const waiting = t >= 26 ? '<mark>15 min idle</mark>' : '<i>idle</i>';
 	const clients = active ? `<em>${active} active</em>${queued ? ' <mark>· 1 queued</mark>' : ''}` : waiting;
-	const status = idle ? '<mark>●</mark>' : loading ? `<em>${spin}</em>` : '<b>●</b>';
+	const status = idle ? `<mark>${cell('●')}</mark>` : loading ? `<em>${spin}</em>` : `<b>${cell('●')}</b>`;
 	const lines = [
-		prompt + 'pingd', '', `${status} ${header}`,
+		prompt, '', `${status} ${header}`,
 		field('Hardware', 'Apple M4 Pro · 24 GB RAM' + (short ? '' : ' · 281 GB free')),
 		field('Runtime', 'LookAtMyQuant (mlx)'),
 		field('Model', model, loading ? `<em>${spin}</em>` : ok),
@@ -85,12 +90,11 @@ function daemon(t: number, short: boolean, spin: string) {
 
 export function terminal() {
 	const output = document.querySelector<HTMLElement>('#output')!;
-	const title = document.querySelector<HTMLElement>('#title')!;
 	let previous = '', short = true;
 	const compact = matchMedia('(max-width: 900px) and (max-height: 915px)');
 	const render = (seconds: number) => {
 		const t = seconds % 30;
-		const spin = frames[Math.floor(t * 10) % frames.length];
+		const spin = cell(frames[Math.floor(t * 10) % frames.length]);
 		const lines = t < 10.7 ? setup(t, short, spin) : daemon(t, short, spin);
 		if (compact.matches) {
 			// Drop two spacer rows without removing any output on short screens.
@@ -101,7 +105,6 @@ export function terminal() {
 		if (html === previous) return;
 		previous = html;
 		output.innerHTML = html;
-		title.textContent = t < 10.7 ? 'pingd setup — zsh' : 'pingd — zsh';
 	};
 	let elapsed = 0;
 	const fit = () => { output.toggleAttribute('data-compact', compact.matches); render(elapsed); };
