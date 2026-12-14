@@ -86,7 +86,10 @@ function compose(scene: HTMLElement, width: number, height: number) {
 	});
 	const bluff = layer(w, h - Y(330));
 	bluff.translate(0, -Y(330));
-	const { trees, beacon, shrubs } = forest(bluff, view);
+	// Leave the radio beacon visible below the two command rows.
+	const drop = mobile ? 0 : min(32, max(0, round((1120 - height) / 12)));
+	const foregroundY = (y: number) => Y(y + drop);
+	const { trees, beacon, shrubs } = forest(bluff, { ...view, Y: foregroundY });
 	plane(.79, Y(330), h, ctx => {
 		ctx.drawImage(bluff.canvas, 0, Y(330));
 	});
@@ -104,7 +107,7 @@ function compose(scene: HTMLElement, width: number, height: number) {
 	}));
 	plane(1, Y(311), h, ctx => t => {
 		wind(ctx, trees, t);
-		ctx.drawImage(shrubs, 0, Y(399));
+		ctx.drawImage(shrubs, 0, foregroundY(399));
 		for (const f of fireflies) {
 			const p = t + f.phase;
 			ctx.globalAlpha = (.5 + .5 * sin(1.37 * p)) ** 4;

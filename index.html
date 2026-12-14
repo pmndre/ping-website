@@ -17,8 +17,8 @@
 	<link rel="icon" href="/favicon.svg" type="image/svg+xml">
 	<link rel="preload" href="/fonts/albert-sans.woff2" as="font" type="font/woff2" crossorigin>
 	<link rel="preload" href="/fonts/jetbrains-mono.woff2" as="font" type="font/woff2" crossorigin>
-  <script type="module" crossorigin src="/assets/index-WMdwMd1V.js"></script>
-  <link rel="stylesheet" crossorigin href="/assets/index-D8pFB2o4.css">
+  <script type="module" crossorigin src="/assets/index-rc8tuUZH.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-Dr9qe1Ze.css">
 </head>
 <body>
 	<header class="nav">
@@ -38,11 +38,29 @@
 				<div class="intro">
 					<h1 id="headline">Local AI,<br> on demand.</h1>
 					<p class="hero__lead">Ping matches local LLMs to your hardware, even with just 6&nbsp;GB of RAM available. It queues requests and switches models automatically.</p>
-					<div class="actions">
-						<a class="btn btn--primary" href="https://github.com/pmndre/ping#install" id="install">
-							<svg viewBox="0 0 22 22" aria-hidden="true"><path d="m3 5 6 6-6 6m8 0h8"/></svg>Install Ping
-						</a>
-						<span class="platforms">macOS, Linux and Windows</span>
+					<div id="installer" role="group" aria-labelledby="install-title">
+						<div class="install-head">
+							<h2 id="install-title">Install Ping</h2>
+							<div class="os" role="group" aria-label="Operating system">
+								<label><input type="radio" name="os" value="unix" checked>macOS / Linux</label>
+								<label><input type="radio" name="os" value="win">Windows</label>
+							</div>
+						</div>
+						<div class="commands">
+							<div class="install-line">
+								<code class="unix"><span>curl</span> -fsSL https://ping.pmnd.re/sh | <span>sh</span></code>
+								<code class="win"><span>irm</span> https://ping.pmnd.re/ps1 | <span>iex</span></code>
+								<button id="copy" aria-label="Copy install command" title="Copy install command" hidden>
+									<svg viewBox="0 0 24 24" aria-hidden="true"><g id="duplicate"><rect x="8" y="8" width="12" height="13" rx="2.5"/><path d="M15 5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2"/></g></svg>
+								</button>
+							</div>
+							<div class="start-line">
+								<span class="unix">Start Ping in a new terminal:</span><span class="win">Start Ping in PowerShell:</span>
+								<code>pingd</code>
+								<button aria-label="Copy pingd" title="Copy pingd" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#duplicate"/></svg></button>
+							</div>
+							<span class="copy-status" role="status"></span>
+						</div>
 					</div>
 				</div>
 				<div class="shell app-frame" role="group" aria-label="Ping terminal demo" data-visual>
@@ -70,14 +88,5 @@
 	<button class="playback" aria-label="Pause animations" hidden>
 		<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2h3v12H4zm5 0h3v12H9z"/></svg>
 	</button>
-	<div id="installer" popover aria-labelledby="install-title" role="group" hidden>
-		<div class="install-head"><h2 id="install-title">Install Ping</h2><button aria-label="Close" popovertarget="installer" popovertargetaction="hide"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m4 4 12 12M4 16 16 4"/></svg></button></div>
-		<div class="os" role="group" aria-label="Operating system">
-			<button value="unix">macOS / Linux</button><button value="win">Windows</button>
-		</div>
-		<p>Paste this into <span id="host">your terminal</span>, then run <code>pingd</code>.</p>
-		<code id="command"></code>
-		<button class="btn" id="copy" aria-live="polite">Copy command</button>
-	</div>
 </body>
 </html>

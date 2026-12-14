@@ -2,57 +2,37 @@ import { landscape } from './landscape';
 import { terminal } from './terminal';
 
 function install() {
-	const link = document.querySelector<HTMLAnchorElement>('#install')!;
 	const panel = document.querySelector<HTMLElement>('#installer')!;
-	// Keep the documentation link if the browser lacks native popovers.
-	if (!panel.showPopover) return;
-	panel.hidden = false;
-	const trigger = document.createElement('button');
-	trigger.id = link.id;
-	trigger.className = link.className;
-	trigger.popoverTargetElement = panel;
-	trigger.append(...link.childNodes);
-	link.replaceWith(trigger);
-	const buttons = panel.querySelectorAll<HTMLButtonElement>('.os button');
-	const command = panel.querySelector<HTMLElement>('#command')!;
-	const host = panel.querySelector<HTMLElement>('#host')!;
-	const copy = panel.querySelector<HTMLButtonElement>('#copy')!;
-	let reset: number;
-	function pick(os: string) {
-		for (const button of buttons) button.setAttribute('aria-pressed', String(button.value === os));
-		const base = 'https://raw.githubusercontent.com/pmndre/ping/main/install';
-		host.textContent = os === 'win' ? 'PowerShell' : 'your terminal';
-		command.textContent = os === 'win' ? `irm ${base}.ps1 | iex` : `curl -fsSL ${base}.sh | sh`;
-		copy.textContent = 'Copy command';
+	const windows = panel.querySelector<HTMLInputElement>('[value="win"]')!;
+	const status = panel.querySelector<HTMLElement>('.copy-status')!;
+	if (/Windows/.test(navigator.userAgent)) windows.checked = true;
+	let timer = 0, action = 0;
+	function reset() {
+		clearTimeout(timer);
+		status.textContent = '';
+		action++;
 	}
-	for (const button of buttons) button.onclick = () => pick(button.value);
-	pick(/Windows/.test(navigator.userAgent) ? 'win' : 'unix');
-	copy.onclick = async () => {
-		clearTimeout(reset);
-		try {
-			await navigator.clipboard.writeText(command.textContent!);
-			copy.textContent = 'Copied';
-		} catch {
-			getSelection()?.selectAllChildren(command);
-			copy.textContent = 'Copy the selected command';
-		}
-		reset = window.setTimeout(() => { copy.textContent = 'Copy command'; }, 2000);
-	};
-	function position() {
-		const box = trigger.getBoundingClientRect();
-		const below = box.bottom + 10, above = box.top - panel.offsetHeight - 10;
-		const room = innerHeight - panel.offsetHeight;
-		const top = below < room - 12 ? below : above > 12 ? above : room / 2;
-		panel.style.top = `${Math.round(top)}px`;
-		panel.style.left = `${Math.min(box.left, (innerWidth - panel.offsetWidth) / 2)}px`;
+	panel.addEventListener('change', reset);
+	for (const button of panel.querySelectorAll('button')) {
+		button.hidden = false;
+		button.onclick = async () => {
+			reset();
+			const current = action;
+			const row = button.parentElement!;
+			const code = [...row.querySelectorAll('code')].find(el => el.getClientRects().length)!;
+			try {
+				await navigator.clipboard.writeText(code.textContent!);
+				if (current !== action) return;
+				status.textContent = 'Copied';
+			} catch {
+				if (current !== action) return;
+				getSelection()?.selectAllChildren(code);
+				status.textContent = 'Command selected. Copy it manually.';
+			}
+			status.style.bottom = `${panel.offsetHeight - row.offsetTop}px`;
+			timer = window.setTimeout(reset, 1800);
+		};
 	}
-	panel.addEventListener('beforetoggle', event => {
-		if ((event as ToggleEvent).newState === 'open') requestAnimationFrame(position);
-	});
-	panel.addEventListener('toggle', () => {
-		if (panel.matches(':popover-open')) panel.querySelector<HTMLButtonElement>('[aria-pressed=true]')?.focus();
-	});
-	window.addEventListener('resize', () => { if (panel.matches(':popover-open')) position(); });
 }
 
 function animate() {
